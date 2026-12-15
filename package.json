@@ -1,0 +1,35 @@
+{
+  "name": "errpack",
+  "version": "1.0.0",
+  "description": "Bundle your failing command logs, git diff, and project context into a secret-redacted, paste-ready LLM debugging prompt in one command.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cli",
+    "developer-tools",
+    "llm",
+    "debugging",
+    "nodejs",
+    "zero-dependencies",
+    "git"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/antareephaldar/errpack.git"
+  },
+  "bugs": {
+    "url": "https://github.com/antareephaldar/errpack/issues"
+  },
+  "homepage": "https://github.com/antareephaldar/errpack#readme",
+  "bin": {
+    "errpack": "./bin/errpack.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "lint": "node --check bin/errpack.js src/**/*.js test/**/*.js"
+  }
+}

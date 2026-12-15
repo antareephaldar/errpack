@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [18, 20, 22]
+        exclude:
+          # Reduce matrix size - test Node 22 on all, 18/20 on ubuntu
+          - os: windows-latest
+            node: 18
+          - os: windows-latest
+            node: 20
+          - os: macos-latest
+            node: 18
+          - os: macos-latest
+            node: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+        # No dependencies to install, but this ensures package.json is valid
+
+      - name: Run lint (syntax check)
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Test CLI help
+        run: node ./bin/errpack.js --help
+
+      - name: Test CLI version
+        run: node ./bin/errpack.js --version
+
+      - name: Test CLI with failing command
+        run: |
+          node ./bin/errpack.js --cmd "node -e \"console.error('TestError: connection failed'); process.exit(1)\"" --stdout
+        env:
+          FORCE_COLOR: 0
+
+      - name: Test CLI with git repo
+        run: |
+          git init
+          git config user.email "ci@test.com"
+          git config user.name "CI User"
+          echo "test" > test.txt
+          git add test.txt
+          git commit -m "Initial commit"
+          echo "modified" > test.txt
+          node ./bin/errpack.js --stdout
+        env:
+          FORCE_COLOR: 0
+
+      - name: Test secret redaction
+        run: |
+          echo "API_KEY=sk-testsecret123" > .env
+          node ./bin/errpack.js --cmd "echo 'Using key: sk-testsecret123'" --stdout
+        env:
+          FORCE_COLOR: 0
