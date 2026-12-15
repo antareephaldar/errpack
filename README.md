@@ -356,3 +356,5 @@ MIT © 2026 [Antareep Haldar](https://github.com/antareephaldar)
 - **GitHub:** https://github.com/antareephaldar/errpack
 - **Issues:** https://github.com/antareephaldar/errpack/issues
 - **Homepage:** https://github.com/antareephaldar/errpack#readme
+- **X/Twitter:**
+https://x.com/AntareepHaldar
